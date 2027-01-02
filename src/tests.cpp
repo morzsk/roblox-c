@@ -91,9 +91,42 @@ end
 )");
 }
 
+static void test_operators() {
+  expect_lua(
+      R"(void f(int a, int b) {
+    int x = a + b * 2;
+    int y = (a + b) * 2;
+    int z = a - (b - 1);
+}
+)",
+      R"(function f(a, b)
+    local x = (a + (b * 2))
+    local y = ((a + b) * 2)
+    local z = (a - (b - 1))
+end
+)");
+
+  expect_lua(
+      R"(void f(int a, int b) {
+    int x = a && b;
+    int y = 0 || b;
+    int z = !a;
+    int n = !a || a && b;
+}
+)",
+      R"(function f(a, b)
+    local x = (a and b)
+    local y = (0 or b)
+    local z = (not a)
+    local n = ((not a) or (a and b))
+end
+)");
+}
+
 int main() {
   test_functions();
   test_locals();
   test_integers();
+  test_operators();
   puts("All tests passed.");
 }

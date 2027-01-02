@@ -9,7 +9,62 @@ using namespace clang;
 static bool emit_decl(const Decl *decl, std::string &out, unsigned depth);
 
 static bool emit_expr(const Expr *node, std::string &out) {
+  node = node->IgnoreParens();
   switch (node->getStmtClass()) {
+  case Stmt::UnaryOperatorClass: {
+    auto *op = llvm::cast<UnaryOperator>(node);
+    if (op->getOpcode() != UO_LNot ||
+        !op->getSubExpr()->getType()->isArithmeticType()) {
+      return false;
+    }
+    out += "(not ";
+    if (!emit_expr(op->getSubExpr(), out)) {
+      return false;
+    }
+    out += ")";
+    return true;
+  }
+  case Stmt::BinaryOperatorClass: {
+    auto *op = llvm::cast<BinaryOperator>(node);
+    if (!op->getLHS()->getType()->isArithmeticType() ||
+        !op->getRHS()->getType()->isArithmeticType()) {
+      return false;
+    }
+
+    const char *symbol;
+    switch (op->getOpcode()) {
+    case BO_Add:
+      symbol = " + ";
+      break;
+    case BO_Sub:
+      symbol = " - ";
+      break;
+    case BO_Mul:
+      symbol = " * ";
+      break;
+    // TODO: Integer division in c vs lua
+    // TODO: Look into how 0 and 1 work in c vs lua
+    case BO_LAnd:
+      symbol = " and ";
+      break;
+    case BO_LOr:
+      symbol = " or ";
+      break;
+    default:
+      return false;
+    }
+
+    out += "(";
+    if (!emit_expr(op->getLHS(), out)) {
+      return false;
+    }
+    out += symbol;
+    if (!emit_expr(op->getRHS(), out)) {
+      return false;
+    }
+    out += ")";
+    return true;
+  }
   case Stmt::IntegerLiteralClass: {
     const auto &value = llvm::cast<IntegerLiteral>(node)->getValue();
     if (value.getActiveBits() > 53) {
