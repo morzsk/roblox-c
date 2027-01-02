@@ -1,0 +1,20 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+
+      - name: Build and run tests
+        run: |
+          nix develop -c bash -e -c '
+            clang++ -std=c++17 src/tests.cpp src/compiler.cpp -lclang-cpp -lLLVM -o tests
+            ./tests
+          '
