@@ -108,6 +108,25 @@ end
 
   expect_lua(
       R"(void f(int a, int b) {
+    int lt = a < b, le = a <= b;
+    int gt = a > b, ge = a >= b;
+    int eq = a == b, ne = a != b;
+    int within = a + 1 <= b && b != 0;
+}
+)",
+      R"(function f(a, b)
+    local lt = (a < b)
+    local le = (a <= b)
+    local gt = (a > b)
+    local ge = (a >= b)
+    local eq = (a == b)
+    local ne = (a ~= b)
+    local within = (((a + 1) <= b) and (b ~= 0))
+end
+)");
+
+  expect_lua(
+      R"(void f(int a, int b) {
     int x = a && b;
     int y = 0 || b;
     int z = !a;

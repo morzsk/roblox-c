@@ -43,6 +43,24 @@ static bool emit_expr(const Expr *node, std::string &out) {
       symbol = " * ";
       break;
     // TODO: Integer division in c vs lua
+    case BO_LT:
+      symbol = " < ";
+      break;
+    case BO_LE:
+      symbol = " <= ";
+      break;
+    case BO_GT:
+      symbol = " > ";
+      break;
+    case BO_GE:
+      symbol = " >= ";
+      break;
+    case BO_EQ:
+      symbol = " == ";
+      break;
+    case BO_NE:
+      symbol = " ~= ";
+      break;
     // TODO: Look into how 0 and 1 work in c vs lua
     case BO_LAnd:
       symbol = " and ";
